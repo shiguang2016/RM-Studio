@@ -1,0 +1,812 @@
+/* RM Studio 全局样式（暗色，对齐 AssetStudio 的工具型桌面应用观感） */
+
+:root {
+  --bg: #1e1e1e;
+  --bg-raised: #252526;
+  --bg-input: #2d2d30;
+  --border: #3c3c3c;
+  --fg: #d4d4d4;
+  --fg-dim: #9d9d9d;
+  --accent: #0e639c;
+  --accent-hover: #1177bb;
+  --danger: #e5534b;
+  --warn: #cca700;
+  font-size: 13px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ---- 工具栏 ---- */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+.toolbar-info {
+  color: var(--fg-dim);
+}
+
+.toolbar-about {
+  margin-left: auto;
+}
+
+.toolbar-lang {
+  margin-left: 0;
+}
+
+.toolbar-lang select {
+  background: var(--bg-input);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+button {
+  background: var(--bg-input);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- 标签栏 ---- */
+.tab-bar {
+  display: flex;
+  gap: 2px;
+  padding: 4px 10px 0;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  padding: 4px 16px;
+}
+
+.tab.active {
+  background: var(--bg);
+  border-color: var(--accent);
+}
+
+/* ---- Filter 行 ---- */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.filter-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-dim);
+}
+
+.filter-bar input,
+.filter-bar select {
+  background: var(--bg-input);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.filter-name {
+  flex: 1;
+}
+
+.filter-name input {
+  flex: 1;
+}
+
+/* ---- 主区域左右分栏 ---- */
+.main-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  min-height: 0;
+}
+
+/* ---- 左侧列表 ---- */
+.asset-list {
+  overflow: auto;
+  border-right: 1px solid var(--border);
+}
+
+.asset-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.asset-list th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  padding: 4px 8px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* 行高必须固定为 22px（= 3+16+3），与 AssetList.tsx 的 ROW_HEIGHT 常量一致，
+   否则虚拟滚动的占位高度会累积误差。故此处不用 border-bottom 分隔线。 */
+.asset-list td {
+  padding: 3px 8px;
+  height: 22px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.asset-list tbody tr:nth-child(even):not(.spacer-row) {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.asset-list td.num {
+  text-align: right;
+}
+
+.row:hover {
+  background: #2a2d2e;
+}
+
+.row.selected {
+  background: var(--accent);
+}
+
+.row.in-selection {
+  background: #094771;
+}
+
+/* ---- 右键菜单 ---- */
+.context-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 180px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.context-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 6px 16px;
+}
+
+.context-menu-item:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+/* ---- 导出进度条 ---- */
+.export-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-track {
+  display: inline-block;
+  width: 160px;
+  height: 8px;
+  background: var(--bg-input);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s;
+}
+
+.status-notice {
+  color: #4ec9b0;
+}
+
+/* ---- 右侧预览 ---- */
+.preview-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.preview-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-image-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* 通道切换条（对齐 AssetStudio 的 R/G/B/A 按钮） */
+.channel-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0 8px;
+  flex-shrink: 0;
+}
+
+.channel-btn {
+  padding: 2px 10px;
+  font-size: 11px;
+  min-width: 34px;
+}
+
+.channel-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.checker-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px;
+  color: var(--fg-dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.image-size {
+  margin-left: auto;
+  color: var(--fg-dim);
+  font-size: 12px;
+}
+
+.viewer-image {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* 棋盘格底纹便于看透明图（可由 checkbox 关闭） */
+.viewer-image.checker {
+  background:
+    repeating-conic-gradient(#3a3a3a 0% 25%, #2a2a2a 0% 50%) 0 0 / 20px 20px;
+}
+
+.viewer-image img,
+.viewer-image canvas {
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+.viewer-media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 24px;
+}
+
+.viewer-media video {
+  max-width: 100%;
+  max-height: 70vh;
+}
+
+.viewer-text,
+.viewer-hex {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+}
+
+.viewer-hex {
+  white-space: pre;
+}
+
+.text-viewer-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-notice {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  color: var(--warn);
+  background: rgba(204, 167, 0, 0.08);
+  border: 1px solid rgba(204, 167, 0, 0.25);
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.viewer-text-stream {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+}
+
+.viewer-text-spacer,
+.viewer-text-rows {
+  width: max-content;
+  min-width: 100%;
+}
+
+.viewer-text-line {
+  height: 20px;
+  line-height: 20px;
+  padding: 0 8px;
+  white-space: pre;
+}
+
+.dump-view h4 {
+  margin: 0 0 8px;
+}
+
+.dump-view table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.dump-view td {
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+}
+
+.dump-key {
+  color: var(--fg-dim);
+  width: 140px;
+}
+
+/* ---- Asset Classes 树视图 ---- */
+.asset-tree {
+  overflow: auto;
+  border-right: 1px solid var(--border);
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 0;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.tree-row:hover {
+  background: #2a2d2e;
+}
+
+.tree-row.selected {
+  background: var(--accent);
+}
+
+.tree-arrow {
+  width: 14px;
+  color: var(--fg-dim);
+  flex-shrink: 0;
+}
+
+.tree-icon {
+  flex-shrink: 0;
+}
+
+.tree-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tree-count {
+  margin-left: auto;
+  padding-left: 8px;
+  color: var(--fg-dim);
+  font-size: 11px;
+}
+
+/* ---- 状态栏 ---- */
+.status-bar {
+  padding: 4px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--fg-dim);
+  font-size: 12px;
+}
+
+.status-error {
+  color: var(--danger);
+}
+
+.status-warn {
+  color: var(--warn);
+}
+
+.empty-hint {
+  padding: 24px;
+  text-align: center;
+  color: var(--fg-dim);
+}
+
+.error-hint {
+  padding: 16px;
+  color: var(--danger);
+}
+
+/* ---- JSON 语法高亮 ---- */
+.json-key {
+  color: #9cdcfe;
+}
+
+.json-string {
+  color: #ce9178;
+}
+
+.json-bool {
+  color: #569cd6;
+}
+
+.json-num {
+  color: #b5cea8;
+}
+
+/* ---- 密钥设置弹窗 ---- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  width: 520px;
+  max-width: 92vw;
+  max-height: 86vh;
+  overflow: auto;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.modal h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.form-row label {
+  width: 130px;
+  flex-shrink: 0;
+  color: var(--fg-dim);
+}
+
+.form-row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-input);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-family: Consolas, monospace;
+}
+
+.auto-key {
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.auto-key code {
+  color: #4ec9b0;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 12px;
+  margin: -4px 0 10px 142px;
+}
+
+.form-ok {
+  color: #4ec9b0;
+  font-size: 12px;
+  margin: -4px 0 10px 142px;
+}
+
+.form-hint {
+  color: var(--fg-dim);
+  font-size: 12px;
+  margin: 4px 0 10px;
+}
+
+.header-section {
+  margin: 16px 0;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.header-section summary {
+  cursor: pointer;
+  color: var(--fg-dim);
+  margin-bottom: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+/* ---- 关于弹窗 ---- */
+.about-dialog {
+  width: 500px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.about-banner {
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050505;
+  border-bottom: 1px solid var(--border);
+}
+
+.about-banner h2 {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 42px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.about-body {
+  min-height: 168px;
+  padding: 26px 32px;
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.about-body p {
+  margin: 7px 0;
+}
+
+.about-product-name {
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+
+.about-detail-body {
+  max-height: 360px;
+  min-height: 260px;
+  overflow: auto;
+}
+
+.about-detail-body h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.about-license-text {
+  margin: 0;
+  color: var(--fg);
+  font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.about-credits-intro {
+  color: var(--fg-dim);
+  font-size: 12px;
+}
+
+.about-credits-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-credits-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+
+.about-credits-list b {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.about-credits-list span {
+  color: var(--fg-dim);
+  font-size: 12px;
+}
+
+.about-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.about-secondary-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.about-actions button {
+  min-width: 76px;
+}
+
+.btn-secondary {
+  font-size: 12px;
+}
+
+/* 有手动密钥/自定义头时给按钮一点提示色，避免用户忘记自己覆盖过 */
+.btn-attention {
+  border-color: var(--warn);
+}
+
+.key-tag {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  background: var(--bg-input);
+  color: var(--fg-dim);
+}
+
+.key-tag.manual {
+  background: var(--warn);
+  color: #1e1e1e;
+}
+
+/* ---- 密钥检测拖放区 ---- */
+.key-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 2px dashed var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.key-dropzone.dragging {
+  border-color: var(--accent);
+  background: rgba(14, 99, 156, 0.12);
+}
+
+.key-dropzone-text {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.detect-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  background: rgba(78, 201, 176, 0.08);
+  border: 1px solid rgba(78, 201, 176, 0.35);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.form-ok-inline {
+  color: #4ec9b0;
+}
+
+.detect-key {
+  font-family: Consolas, monospace;
+  color: #4ec9b0;
+  word-break: break-all;
+}

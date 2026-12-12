@@ -1,0 +1,43 @@
+{
+  "name": "rm-studio",
+  "version": "0.1.0",
+  "description": "AssetStudio-style asset explorer & decrypter for RPG Maker games (MV/MZ/XP/VX/VX Ace)",
+  "author": "rm-studio contributors",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "dev:tauri": "tauri dev",
+    "dev:tauri:ui": "vite --config vite.tauri.config.ts",
+    "dev:tauri:poc": "vite --config vite.tauri.poc.config.ts",
+    "build": "tauri build",
+    "build:tauri": "tauri build",
+    "build:tauri:ui": "vite build --config vite.tauri.config.ts",
+    "build:tauri:poc": "vite build --config vite.tauri.poc.config.ts",
+    "start": "tauri dev",
+    "test": "vitest run",
+    "test:node": "esbuild tests/run-all.mts --bundle --platform=node --format=esm --jsx=automatic --alias:vitest=./tests/vitest-shim.mts --outfile=.tmp/run-all.mjs && node .tmp/run-all.mjs",
+    "tauri": "tauri",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.tauri.json",
+    "typecheck:tauri": "tsc --noEmit -p tsconfig.tauri.json"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-opener": "^2.7.3"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.21.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}

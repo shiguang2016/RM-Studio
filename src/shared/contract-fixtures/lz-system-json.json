@@ -1,0 +1,5 @@
+{
+  "reference": "lz-string 1.5.0 compressToBase64",
+  "input": "{\"encryptionKey\":\"d41d8cd98f00b204e9800998ecf8427e\",\"hasEncryptedImages\":true,\"note\":\"迁移对照\"}",
+  "compressed": "N4IgpgdgxgTgngBwC4EsD2EDSY4gFwgAmALAIyEAcUhAnBQGYAMjARgEyPFh3M11hR6FYmwDsYEABoQACwCGAZwCi0eMjCEAkgFs5AczAL8SGAFcw0iGiQSCgQfjA356BP7UDmjiAC+QA==="
+}

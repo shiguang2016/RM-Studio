@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "composite": false
+  },
+  "include": ["tauri-poc/**/*", "src/renderer/**/*", "src/shared/**/*"]
+}
