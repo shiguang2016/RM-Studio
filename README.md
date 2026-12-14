@@ -1,4 +1,4 @@
-# RM Studio
+#⚔️ RM Studio
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Rust + Tauri v2](https://img.shields.io/badge/Rust-Tauri%20v2-orange.svg)](https://tauri.app/)
