@@ -40,7 +40,7 @@ RM Studio 提供 AssetStudio 风格的桌面界面，支持 RPG Maker MV、MZ、
 
 ## 安装与使用
 
-1. 获取已发布的 Windows 安装包 `RM-Studio-0.1.0-x64-setup.exe` 或便携包 `RM-Studio-0.1.0-x64-portable.zip`，也可以按照下方说明自行构建安装包。
+1. 获取已发布的 Windows 安装包 `RM-Studio-0.2.0-x64-setup.exe` 或便携包 `RM-Studio-0.2.0-x64-portable.zip`，也可以按照下方说明自行构建安装包。
 2. 安装版运行安装程序；便携版解压 ZIP 后运行其中的 `rm-studio-tauri.exe`。
 3. 点击 **打开目录** 选择游戏项目，或点击 **打开归档** 选择 RGSSAD 文件。
 4. 在左侧筛选并选择资源，在右侧查看 Preview / Dump。

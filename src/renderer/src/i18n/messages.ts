@@ -18,6 +18,34 @@ const zh = {
     language: '界面语言',
     about: '关于'
   },
+  mainMenu: {
+    application: '应用程序菜单',
+    file: '文件',
+    options: '选项',
+    theme: '主题',
+    themeLight: '白色（默认）',
+    themeDark: '黑色',
+    themeBlue: '深蓝色（现有）',
+    tools: '工具',
+    export: '导出',
+    filterType: '过滤类型',
+    help: '帮助',
+    openDirectory: '打开游戏目录…',
+    openArchive: '打开 RGSSAD 归档…',
+    reload: '重新加载当前游戏',
+    recent: '最近打开',
+    recentEmpty: '（无最近记录）',
+    clearRecent: '清空最近记录',
+    exit: '退出',
+    language: '界面语言',
+    keySettings: '密钥与解密设置…',
+    stats: '资源统计…',
+    exportSelected: '导出选中项（{n}）…',
+    exportFiltered: '导出当前筛选结果（{n}）…',
+    exportAll: '导出全部资源（{n}）…',
+    clearFilters: '清除名称与类型筛选',
+    about: '关于 RM Studio'
+  },
   about: {
     title: '关于 RM Studio',
     version: '版本 V{version}（x64）',
@@ -42,6 +70,10 @@ const zh = {
   filter: {
     type: '类型',
     name: '名称过滤',
+    encryption: '加密状态',
+    encryptionAll: '全部加密状态',
+    encryptedOnly: '仅显示加密资源',
+    plainOnly: '仅显示未加密资源',
     placeholder: '按名称或容器模糊过滤…',
     all: '全部类型',
     texture: '图片',
@@ -73,6 +105,17 @@ const zh = {
     selectHint: '在左侧选择一项资产',
     truncated: '文件过大，仅预览已加载的前一部分；完整内容请导出后查看。',
     largeJson: 'JSON 较大，已跳过格式化和语法高亮以避免卡顿。'
+  },
+  stats: {
+    title: '资源统计',
+    total: '资源总数：{n}',
+    totalSize: '原始总大小：{size}',
+    filtered: '筛选后：{n}',
+    encrypted: '加密：{n}',
+    plain: '未加密：{n}',
+    type: '类型',
+    count: '数量',
+    size: '原始大小'
   },
   keyPanel: {
     title: '密钥设置',
@@ -116,7 +159,9 @@ const zh = {
     total: '共 {n} 项',
     filtered: '筛选后 {n} 项',
     notLoaded: '未加载 · 通过「打开目录」或「打开归档」开始',
-    loadingPath: '正在加载：{path}'
+    loadingPath: '正在加载：{path}',
+    exitDuringExport: '导出进行中，请先取消或等待导出完成后再退出。',
+    exitDesktopOnly: '退出功能请在 RM Studio 桌面应用中使用。'
   },
   backend: {
     warning: {
@@ -160,6 +205,34 @@ const en: Messages = {
     language: 'Language',
     about: 'About'
   },
+  mainMenu: {
+    application: 'Application menu',
+    file: 'File',
+    options: 'Options',
+    theme: 'Theme',
+    themeLight: 'Light (Default)',
+    themeDark: 'Dark',
+    themeBlue: 'Deep Blue (Classic)',
+    tools: 'Tools',
+    export: 'Export',
+    filterType: 'Filter Type',
+    help: 'Help',
+    openDirectory: 'Open Game Directory…',
+    openArchive: 'Open RGSSAD Archive…',
+    reload: 'Reload Current Game',
+    recent: 'Open Recent',
+    recentEmpty: '(No Recent Items)',
+    clearRecent: 'Clear Recent Items',
+    exit: 'Exit',
+    language: 'Language',
+    keySettings: 'Key & Decryption Settings…',
+    stats: 'Resource Statistics…',
+    exportSelected: 'Export Selected ({n})…',
+    exportFiltered: 'Export Filtered Results ({n})…',
+    exportAll: 'Export All Resources ({n})…',
+    clearFilters: 'Clear Name and Type Filters',
+    about: 'About RM Studio'
+  },
   about: {
     title: 'About RM Studio',
     version: 'Version V{version} (x64)',
@@ -184,6 +257,10 @@ const en: Messages = {
   filter: {
     type: 'Type',
     name: 'Filter Name',
+    encryption: 'Encryption',
+    encryptionAll: 'All Encryption States',
+    encryptedOnly: 'Encrypted Resources Only',
+    plainOnly: 'Unencrypted Resources Only',
     placeholder: 'Filter by name or container…',
     all: 'All Types',
     texture: 'Texture',
@@ -215,6 +292,17 @@ const en: Messages = {
     selectHint: 'Select an asset on the left',
     truncated: 'This large file is only partially previewed. Export it to view the full content.',
     largeJson: 'Formatting and syntax highlighting are skipped for this large JSON file.'
+  },
+  stats: {
+    title: 'Resource Statistics',
+    total: 'Total resources: {n}',
+    totalSize: 'Original size: {size}',
+    filtered: 'Filtered: {n}',
+    encrypted: 'Encrypted: {n}',
+    plain: 'Unencrypted: {n}',
+    type: 'Type',
+    count: 'Count',
+    size: 'Original Size'
   },
   keyPanel: {
     title: 'Key Settings',
@@ -258,7 +346,9 @@ const en: Messages = {
     total: '{n} items',
     filtered: '{n} filtered',
     notLoaded: 'Not loaded · use "Open Directory" or "Open Archive" to begin',
-    loadingPath: 'Loading: {path}'
+    loadingPath: 'Loading: {path}',
+    exitDuringExport: 'Export is running. Cancel it or wait for completion before exiting.',
+    exitDesktopOnly: 'Exit is available in the RM Studio desktop application.'
   },
   backend: {
     warning: {

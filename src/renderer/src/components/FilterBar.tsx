@@ -1,15 +1,17 @@
-import type { AssetType } from '../../../shared/types';
+import type { AssetType, EncryptionFilter } from '../../../shared/types';
 import { useI18n } from '../i18n';
 
 interface Props {
   text: string;
   type: AssetType | 'all';
+  encryption: EncryptionFilter;
   onTextChange(v: string): void;
   onTypeChange(v: AssetType | 'all'): void;
+  onEncryptionChange(v: EncryptionFilter): void;
 }
 
 /** 对应 AssetStudio 的 "Filter Name / Type" 行 */
-export default function FilterBar({ text, type, onTextChange, onTypeChange }: Props) {
+export default function FilterBar({ text, type, encryption, onTextChange, onTypeChange, onEncryptionChange }: Props) {
   const { t } = useI18n();
 
   const TYPE_OPTIONS: Array<{ value: AssetType | 'all'; label: string }> = [
@@ -31,6 +33,17 @@ export default function FilterBar({ text, type, onTextChange, onTypeChange }: Pr
           {TYPE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
+        </select>
+      </label>
+      <label>
+        {t('filter.encryption')}
+        <select
+          value={encryption}
+          onChange={(e) => onEncryptionChange(e.target.value as EncryptionFilter)}
+        >
+          <option value="all">{t('filter.encryptionAll')}</option>
+          <option value="encrypted">{t('filter.encryptedOnly')}</option>
+          <option value="plain">{t('filter.plainOnly')}</option>
         </select>
       </label>
       <label className="filter-name">

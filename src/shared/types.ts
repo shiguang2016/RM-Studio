@@ -24,6 +24,9 @@ export const DEFAULT_MVMZ_HEADER: MvmzHeaderConfig = {
 /** 资产大类（对应 AssetStudio 左侧的类别筛选） */
 export type AssetType = 'texture' | 'audio' | 'video' | 'data' | 'font' | 'archive' | 'other';
 
+/** 与类型、名称筛选叠加使用的加密状态筛选。 */
+export type EncryptionFilter = 'all' | 'encrypted' | 'plain';
+
 /** 资产来源：磁盘文件 或 rgssad 归档内条目 */
 export type AssetSource =
   | { kind: 'fs'; absPath: string }

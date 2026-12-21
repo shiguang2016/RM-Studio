@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AssetEntry, AssetType, IndexResult, MvmzHeaderConfig } from '../../shared/types';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import type { AssetEntry, AssetType, EncryptionFilter, IndexResult, MvmzHeaderConfig } from '../../shared/types';
 import { assertRm, rm } from './api';
 import { formatError, formatWarning } from './backend-message';
-import Toolbar from './components/Toolbar';
 import FilterBar from './components/FilterBar';
 import AssetList from './components/AssetList';
 import AssetTree from './components/AssetTree';
@@ -10,7 +10,16 @@ import PreviewPanel from './components/PreviewPanel';
 import ContextMenu, { type MenuItem } from './components/ContextMenu';
 import KeyPanel from './components/KeyPanel';
 import AboutDialog from './components/AboutDialog';
+import MainMenuBar from './components/MainMenuBar';
+import StatsDialog from './components/StatsDialog';
 import { useI18n } from './i18n';
+import {
+  addRecentEntry,
+  clearStoredRecentEntries,
+  loadRecentEntries,
+  saveRecentEntries,
+  type RecentEntry
+} from './recent';
 
 interface MenuState {
   x: number;
@@ -27,7 +36,7 @@ interface ExportingState {
 /**
  * 顶层布局（对照 AssetStudio 截图）：
  * ┌───────────────────────────────────────────────┐
- * │ Toolbar（打开目录/打开归档/导出/引擎与密钥状态） │
+ * │ MainMenuBar（文件/选项/工具/导出/过滤类型/帮助） │
  * ├───────────────────────────────────────────────┤
  * │ Tabs: [Asset List] [Asset Classes]              │
  * ├───────────────────────────────────────────────┤
@@ -44,6 +53,9 @@ export default function App() {
   const [tab, setTab] = useState<'list' | 'classes'>('list');
   const [filterText, setFilterText] = useState('');
   const [filterType, setFilterType] = useState<AssetType | 'all'>('all');
+  const [encryptionFilter, setEncryptionFilter] = useState<EncryptionFilter>('all');
+  const [currentSource, setCurrentSource] = useState<RecentEntry | null>(null);
+  const [recentEntries, setRecentEntries] = useState<RecentEntry[]>(loadRecentEntries);
   /** 预览选中（单选） */
   const [selected, setSelected] = useState<AssetEntry | null>(null);
   /** 操作选择集（多选） */
@@ -58,11 +70,13 @@ export default function App() {
   const [headerConfig, setHeaderConfig] = useState<Partial<MvmzHeaderConfig>>({});
   const [showKeyPanel, setShowKeyPanel] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   /** 正在切换的路径；切换期间立即清空旧目录，避免误看/误导出旧资产 */
   const [loadingPath, setLoadingPath] = useState<string | null>(null);
   const loadRequestRef = useRef(0);
   const exportActiveRef = useRef(false);
   const closeAbout = useCallback(() => setShowAbout(false), []);
+  const closeStats = useCallback(() => setShowStats(false), []);
 
   useEffect(() => {
     return () => {
@@ -77,15 +91,18 @@ export default function App() {
   const keySource: 'manual' | 'auto' | 'none' =
     sessionKey !== null ? 'manual' : index?.encryptionKey ? 'auto' : 'none';
 
-  const loadPath = useCallback(async (path: string) => {
+  const loadPath = useCallback(async (path: string, kind: RecentEntry['kind']) => {
     const requestId = ++loadRequestRef.current;
     setLoadingPath(path);
     setIndex(null);
+    setCurrentSource(null);
+    setShowStats(false);
     setSelected(null);
     setSelectedIds(new Set());
     setMenu(null);
     setFilterText('');
     setFilterType('all');
+    setEncryptionFilter('all');
     setError(null);
     setNotice(null);
     // 密钥与伪头都是"每个游戏一份"的状态，换游戏必须重置，避免用旧密钥静默解出新坏文件
@@ -99,6 +116,13 @@ export default function App() {
       // 连续打开多个目录时，只允许最后一次请求更新界面
       if (requestId !== loadRequestRef.current) return;
       setIndex(next);
+      const source = { path, kind, openedAt: Date.now() };
+      setCurrentSource(source);
+      setRecentEntries((current) => {
+        const updated = addRecentEntry(current, path, kind, source.openedAt);
+        saveRecentEntries(updated);
+        return updated;
+      });
     } catch (e) {
       if (requestId === loadRequestRef.current) {
         setError(formatError(e, t));
@@ -112,7 +136,7 @@ export default function App() {
     try {
       const r = await assertRm().openDirectoryDialog();
       if (r.canceled || !r.path) return;
-      await loadPath(r.path);
+      await loadPath(r.path, 'directory');
     } catch (e) {
       setError(formatError(e, t));
     }
@@ -122,11 +146,49 @@ export default function App() {
     try {
       const r = await assertRm().openFileDialog();
       if (r.canceled || !r.path) return;
-      await loadPath(r.path);
+      await loadPath(r.path, 'archive');
     } catch (e) {
       setError(formatError(e, t));
     }
   }, [loadPath, t]);
+
+  const reloadCurrent = useCallback(async () => {
+    if (!currentSource || exporting || loadingPath) return;
+    await loadPath(currentSource.path, currentSource.kind);
+  }, [currentSource, exporting, loadingPath, loadPath]);
+
+  const openRecent = useCallback(async (entry: RecentEntry) => {
+    if (exporting || loadingPath) return;
+    await loadPath(entry.path, entry.kind);
+  }, [exporting, loadingPath, loadPath]);
+
+  const clearRecent = useCallback(() => {
+    clearStoredRecentEntries();
+    setRecentEntries([]);
+  }, []);
+
+  const clearFilters = useCallback(() => {
+    setFilterText('');
+    setFilterType('all');
+    setEncryptionFilter('all');
+  }, []);
+
+  const exitApp = useCallback(async () => {
+    if (exportActiveRef.current || exporting) {
+      setNotice(t('status.exitDuringExport'));
+      return;
+    }
+    if (!rm) {
+      setNotice(t('status.exitDesktopOnly'));
+      return;
+    }
+    try {
+      await rm.cancelIndex?.();
+      await getCurrentWindow().close();
+    } catch (e) {
+      setError(formatError(e, t));
+    }
+  }, [exporting, t]);
 
   const filtered = useMemo(() => {
     if (!index) return [];
@@ -134,9 +196,11 @@ export default function App() {
     return index.assets.filter(
       (a) =>
         (filterType === 'all' || a.type === filterType) &&
+        (encryptionFilter === 'all' ||
+          (encryptionFilter === 'encrypted' ? a.encrypted : !a.encrypted)) &&
         (!kw || a.name.toLowerCase().includes(kw) || a.container.toLowerCase().includes(kw))
     );
-  }, [index, filterText, filterType]);
+  }, [index, filterText, filterType, encryptionFilter]);
 
   /** 选择集对应的资产对象 */
   const selection = useMemo(() => {
@@ -261,16 +325,37 @@ export default function App() {
 
   return (
     <div className="app">
-      <Toolbar
-        index={index}
-        canExport={filtered.length > 0 && !exporting}
-        effectiveKey={effectiveKey}
-        keySource={keySource}
-        customHeader={Object.keys(headerConfig).length > 0}
+      <MainMenuBar
+        selectedCount={selection.length}
+        filteredCount={filtered.length}
+        totalCount={index?.assets.length ?? 0}
+        canOpen={!exporting && !loadingPath}
+        canReload={Boolean(currentSource && !exporting && !loadingPath)}
+        canExportSelected={selection.length > 0 && !exporting}
+        canExportFiltered={filtered.length > 0 && !exporting}
+        canExportAll={Boolean(index?.assets.length && !exporting)}
+        canCancelExport={Boolean(exporting && !exporting.cancelling && rm?.cancelExport)}
+        canClearFilters={Boolean(filterText || filterType !== 'all' || encryptionFilter !== 'all')}
+        canShowStats={Boolean(index)}
+        cancellingExport={Boolean(exporting?.cancelling)}
+        filterType={filterType}
+        encryptionFilter={encryptionFilter}
+        recentEntries={recentEntries}
         onOpenDirectory={openDirectory}
         onOpenArchive={openArchive}
-        onExportAll={() => void doExport(filtered)}
+        onReload={() => void reloadCurrent()}
+        onOpenRecent={(entry) => void openRecent(entry)}
+        onClearRecent={clearRecent}
+        onExit={() => void exitApp()}
+        onExportSelected={() => void doExport(selection)}
+        onExportFiltered={() => void doExport(filtered)}
+        onExportAll={() => void doExport(index?.assets ?? [])}
+        onCancelExport={() => void cancelExport()}
+        onFilterTypeChange={setFilterType}
+        onEncryptionFilterChange={setEncryptionFilter}
+        onClearFilters={clearFilters}
         onOpenKeyPanel={() => setShowKeyPanel(true)}
+        onOpenStats={() => setShowStats(true)}
         onOpenAbout={() => setShowAbout(true)}
       />
       <div className="tab-bar">
@@ -290,8 +375,10 @@ export default function App() {
       <FilterBar
         text={filterText}
         type={filterType}
+        encryption={encryptionFilter}
         onTextChange={setFilterText}
         onTypeChange={setFilterType}
+        onEncryptionChange={setEncryptionFilter}
       />
       <div className="main-split">
         {tab === 'list' ? (
@@ -336,6 +423,7 @@ export default function App() {
                 {exporting.cancelling ? t('status.cancelling') : t('status.cancelExport')}
               </button>
             )}
+            {notice && <span className="status-warn">{notice}</span>}
           </span>
         )}
         {!exporting && loadingPath && (
@@ -381,6 +469,9 @@ export default function App() {
           }}
           onClose={() => setShowKeyPanel(false)}
         />
+      )}
+      {showStats && index && (
+        <StatsDialog index={index} filteredCount={filtered.length} onClose={closeStats} />
       )}
       {showAbout && <AboutDialog onClose={closeAbout} />}
     </div>

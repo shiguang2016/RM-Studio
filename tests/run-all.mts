@@ -4,6 +4,9 @@ import './tauri-contract.test';
 Object.defineProperty(globalThis, 'window', { value: {}, configurable: true });
 await import('./preview-panel.test');
 await import('./about-dialog.test');
+await import('./app-layout.test');
+await import('./main-menu.test');
+await import('./second-phase.test');
 import { report } from './vitest-shim.mts';
 
 await report();
