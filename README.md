@@ -46,8 +46,6 @@ RM Studio 提供 AssetStudio 风格的桌面界面，支持 RPG Maker MV、MZ、
 4. 在左侧筛选并选择资源，在右侧查看 Preview / Dump。
 5. 使用 **导出全部（筛选结果）** 选择输出目录并导出资源。
 
-仓库不包含安装包、便携包、真实游戏样本或本地验收报告；这些文件不应提交到 Git。自行构建的 NSIS 安装包位于 `src-tauri/target/release/bundle/nsis/`。
-
 ## 本地开发
 
 ### 环境要求
@@ -74,7 +72,7 @@ npm run test:rust
 npm run test:node
 ```
 
-测试覆盖 Rust Core、Tauri Commands、任务与取消、路径安全、契约映射和 React 静态组件。真实游戏样本不随仓库分发。
+测试覆盖 Rust Core、Tauri Commands、任务与取消、路径安全、契约映射和 React 静态组件。
 
 ### 构建
 
@@ -89,8 +87,6 @@ npm run build:tauri -- --no-bundle
 npm run build:tauri:ui
 npm run build:tauri:poc
 ```
-
-正式发布必须使用 Tauri CLI 构建，不能用直接 `cargo build --release` 替代发布验证。
 
 ## 项目结构
 
@@ -135,7 +131,6 @@ rm-studio/
 - 解密或导出的素材版权归原素材作者及其他权利人所有。
 - 未经明确授权，不得重新分发、出售或将相关素材用于违反其原始许可证的用途。
 - RPG Maker、MV、MZ、XP、VX、VX Ace 等名称及相关商标归各自权利人所有；本项目与这些权利人没有隶属或背书关系。
-- 本仓库不包含第三方商业游戏资源。用于本地验收的真实样本不得提交到仓库或发布包。
 
 ## 开源许可证
 
