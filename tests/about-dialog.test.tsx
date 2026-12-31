@@ -15,11 +15,12 @@ describe('React about dialog', () => {
     expect(html.includes('role="dialog"')).toBe(true);
     expect(html.includes('aria-label="关于 RM Studio"')).toBe(true);
     expect(html.includes('RM Studio')).toBe(true);
-    expect(html.includes('0.2.0')).toBe(true);
+    expect(html.includes('0.2.1')).toBe(true);
     expect(html.includes('x64')).toBe(true);
     expect(html.includes('© 2026 RM Studio contributors')).toBe(true);
     expect(html.includes('>许可证</button>')).toBe(true);
     expect(html.includes('>致谢</button>')).toBe(true);
+    expect(html.includes('>GitHub</button>')).toBe(true);
     expect(html.includes('>确定</button>')).toBe(true);
     expect(html.includes('class="about-banner"')).toBe(true);
   });

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import { version as appVersion } from '../../../../package.json';
 import { useI18n } from '../i18n';
+
+const GITHUB_REPO_URL = 'https://github.com/shiguang2016/RM-Studio';
 
 interface Props {
   onClose(): void;
@@ -33,6 +36,7 @@ SOFTWARE.`;
 export default function AboutDialog({ onClose }: Props) {
   const { t } = useI18n();
   const [view, setView] = useState<AboutView>('about');
+  const [openError, setOpenError] = useState<string | null>(null);
   const okButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -69,6 +73,7 @@ export default function AboutDialog({ onClose }: Props) {
             <div className="about-product-name">RM Studio</div>
             <p>{t('about.version', { version: appVersion })}</p>
             <p>{t('about.copyright')}</p>
+            {openError && <p className="about-open-error" role="alert">{openError}</p>}
           </div>
         )}
 
@@ -99,6 +104,17 @@ export default function AboutDialog({ onClose }: Props) {
               <>
                 <button type="button" onClick={() => setView('license')}>{t('about.license')}</button>
                 <button type="button" onClick={() => setView('credits')}>{t('about.credits')}</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenError(null);
+                    void openUrl(GITHUB_REPO_URL).catch((reason) => {
+                      setOpenError(t('about.githubOpenFailed', { reason: String(reason) }));
+                    });
+                  }}
+                >
+                  {t('about.github')}
+                </button>
               </>
             ) : (
               <button type="button" onClick={() => setView('about')}>{t('about.back')}</button>
